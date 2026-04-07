@@ -1,0 +1,43 @@
+#!/usr/bin/env bpftrace
+// sched_latency.bt
+// Traces per-process scheduling run time using tracepoint:sched:sched_stat_runtime.
+// This is the correct kernel signal for CPU stress — shows HOW LONG each process
+// actually ran on CPU in nanoseconds. Under stress-ng the scheduler sees contention
+// and processes get shorter CPU time slots with longer wait times between.
+//
+// Fires once per scheduling quantum (~4ms typical) per process on this CPU.
+// Output: one line per event showing comm (process name) and runtime in ns.
+//
+// Log interpretation:
+//   - Baseline:    runtime_ns is consistent, few entries per second
+//   - CPU stress:  many stress-ng entries, kubectl/nginx runtime_ns shrinks
+//                  (the kernel is sharing CPU slices with 4 busy stressors)
+//
+// Usage: sudo bpftrace ebpf/sched_latency.bt > results/sched_latency.log
+
+BEGIN
+{
+    printf("%-20s %-20s %-12s %s\n", "TIME_NS", "COMM", "PID", "RUNTIME_NS");
+    printf("Tracing scheduler runtime via sched_stat_runtime ... Ctrl-C to stop.\n");
+}
+
+tracepoint:sched:sched_stat_runtime
+{
+    // Only record processes relevant to our stack:
+    //   nginx, curl, kubectl, stress-ng, bpftrace itself, kube-proxy, containerd
+    if (comm == "nginx" || comm == "curl" || comm == "kubectl" ||
+        comm == "stress-ng" || comm == "kube-proxy" || comm == "containerd" ||
+        comm == "kubelet" || comm == "bpftrace")
+    {
+        printf("%-20lu %-20s %-12d %lu\n",
+            nsecs,
+            comm,
+            pid,
+            args->runtime);
+    }
+}
+
+END
+{
+    printf("\n[eBPF] sched_latency tracer stopped.\n");
+}
