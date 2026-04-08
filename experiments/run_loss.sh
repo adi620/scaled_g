@@ -23,7 +23,7 @@ _ebpf_marker() {
     local tag="$1"; local ns; ns=$(date +%s%N)
     for log in retransmissions.log packet_drops.log sched_latency.log; do
         [ -f "${RESULTS_DIR}/${log}" ] && \
-            echo "=== EXPERIMENT: loss_${LOSS_PCT}pct ${tag} ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
+            echo "=== ${tag} loss_${LOSS_PCT}pct ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
     done
     echo "[${tag}] loss_${LOSS_PCT}pct marker written (ts=${ns})"
 }

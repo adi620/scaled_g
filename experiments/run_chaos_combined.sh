@@ -20,7 +20,7 @@ export KUBECONFIG="${KUBECONFIG:-${REAL_HOME}/.kube/config}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 RESULTS_DIR="${PROJECT_ROOT}/results"
-DURATION="${CHAOS_DURATION:-60}"
+DURATION="${CHAOS_DURATION:-90}"
 LOSS_PCT="${CHAOS_LOSS_PCT:-20}"
 CPU_WORKERS="${CHAOS_CPU_WORKERS:-4}"
 mkdir -p "$RESULTS_DIR"
@@ -39,7 +39,7 @@ _ebpf_marker() {
     local tag="$1"; local ns; ns=$(date +%s%N)
     for log in retransmissions.log packet_drops.log sched_latency.log; do
         [ -f "${RESULTS_DIR}/${log}" ] && \
-            echo "=== EXPERIMENT: chaos_loss${LOSS_PCT}+cpu${CPU_WORKERS} ${tag} ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
+            echo "=== ${tag} chaos_loss${LOSS_PCT}+cpu${CPU_WORKERS} ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
     done
     echo "[${tag}] chaos marker written (ts=${ns})"
 }

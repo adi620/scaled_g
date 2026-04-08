@@ -29,7 +29,7 @@ _ebpf_marker() {
     local tag="$1"; local ns; ns=$(date +%s%N)
     for log in retransmissions.log packet_drops.log sched_latency.log; do
         [ -f "${RESULTS_DIR}/${log}" ] && \
-            echo "=== EXPERIMENT: bandwidth_${BW_RATE} ${tag} ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
+            echo "=== ${tag} bandwidth_${BW_RATE} ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
     done
     echo "[${tag}] bandwidth_${BW_RATE} marker written (ts=${ns})"
 }

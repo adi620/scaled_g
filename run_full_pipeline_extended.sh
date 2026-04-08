@@ -245,3 +245,10 @@ echo "║    latency_comparison_extended.png — static chart"
 echo "╚══════════════════════════════════════════════════════════════════╝"
 echo ""
 ls -lh "${RESULTS}/" | grep -v "^total"
+
+# ── OPTIONAL: Sync results to observability stack ─────────────
+if command -v docker &>/dev/null &&    kubectl get pods -n monitoring -l app=grs-exporter &>/dev/null 2>&1; then
+    echo ""
+    echo "── Syncing results to Prometheus exporter ──"
+    bash "${PROJECT_ROOT}/scripts/sync_results.sh" 2>/dev/null &&         echo "  ✓ Results synced — Grafana will update within 15s" ||         echo "  (sync skipped — run: bash scripts/sync_results.sh)"
+fi

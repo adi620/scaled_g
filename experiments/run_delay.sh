@@ -23,7 +23,7 @@ _ebpf_marker() {
     local tag="$1"; local ns; ns=$(date +%s%N)
     for log in retransmissions.log packet_drops.log sched_latency.log; do
         [ -f "${RESULTS_DIR}/${log}" ] && \
-            echo "=== EXPERIMENT: delay_${DELAY_MS}ms ${tag} ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
+            echo "=== ${tag} delay_${DELAY_MS}ms ts=${ns} ===" >> "${RESULTS_DIR}/${log}" || true
     done
     echo "[${tag}] delay_${DELAY_MS}ms marker written (ts=${ns})"
 }

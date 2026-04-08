@@ -65,7 +65,7 @@ case "$MODE" in
     inject)
         # TBF: rate = sustained throughput, burst = burst bucket, latency = max queue delay
         nsenter -t "$NODE_PID" -n -- \
-            tc qdisc add dev "$VETH" root tbf rate "${RATE}" burst 32kbit latency 400ms
+            tc qdisc add dev "$VETH" root tbf rate "${RATE}" burst 1500 latency 50ms
         echo "[bandwidth] ✓ Bandwidth limited to ${RATE} on ${VETH}"
         nsenter -t "$NODE_PID" -n -- tc qdisc show dev "$VETH"
         ;;
